@@ -1,0 +1,97 @@
+import os
+import random
+import discord
+from discord.ext import commands
+from dotenv import load_dotenv
+
+load_dotenv()
+TOKEN = os.getenv("DISCORD_TOKEN")
+
+if not TOKEN:
+    raise ValueError("No se encontro el DISCORD_TOKEN en el archivo .env!")
+
+# 1. Configuración de permisos básicos (Intents)
+intents = discord.Intents.default()
+intents.message_content = True  # Necesario para que el bot lea mensajes y comandos
+
+# 2. Creación del bot con el prefijo "!"
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+
+# Evento que confirma cuando el bot está listo y conectado
+@bot.event
+async def on_ready():
+    print(f"¡Bot listo! Conectado como {bot.user}")
+
+
+# COMANDO 1: Generador de contraseñas
+# Ejemplo de uso en Discord: !password 10
+@bot.command()
+async def password(ctx, longitud: int = 8):
+    # Caracteres posibles para la contraseña
+    caracteres = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*"
+
+    # Selecciona caracteres al azar según la longitud pedida
+    nueva_clave = "".join(random.choice(caracteres) for _ in range(longitud))
+
+    # Responde al usuario en el chat
+    await ctx.send(f"🔑 Tu contraseña es: `{nueva_clave}`")
+
+
+# COMANDO 2: Lanzador de moneda
+# Ejemplo de uso en Discord: !moneda
+@bot.command()
+async def moneda(ctx):
+    opciones = ["Cara 🪙", "Cruz 🪙"]
+    resultado = random.choice(opciones)
+
+    await ctx.send(f"Lanzando la moneda... ¡Salió **{resultado}**!")
+
+
+# COMANDO 3: Emoji aleatorio
+# Ejemplo de uso en Discord: !emoji
+@bot.command()
+async def emoji(ctx):
+    # Lista chiquita de emojis
+    emojis = ["🔥", "🚀", "🍕", "🎮", "🐍", "😎"]
+    emoji_azar = random.choice(emojis)
+
+    await ctx.send(emoji_azar)
+
+# COMANDO 4: Memes por categoría
+# Ejemplo de uso: !meme animales
+
+@bot.command()
+async def meme(ctx, categoria="general"):
+    memes = {
+        "animales": [
+            "https://i.imgflip.com/4t0m5.jpg",
+            "https://i.imgur.com/J5LVHEL.jpeg",
+            "https://i.imgur.com/sUfUlIz.jpeg"
+        ],
+        "videojuegos": [
+            "https://i.imgur.com/U3vTGjX.jpeg",
+            "https://i.imgur.com/fYk6G.jpg"
+        ],
+        "escuela": [
+            "https://i.imgur.com/JN6rM.jpg",
+            "https://i.imgur.com/Y9Q7R.jpg"
+        ],
+        "general": [
+            "https://i.imgur.com/8Km9tLL.jpg",
+            "https://i.imgur.com/WxNkK7J.jpg"
+        ]
+    }
+
+    categoria = categoria.lower()
+
+    if categoria in memes:
+        await ctx.send(random.choice(memes[categoria]))
+    else:
+        await ctx.send(
+            "❌ Esa categoría no existe.\n"
+            "Categorías disponibles: **animales, videojuegos, escuela, general**"
+        )
+
+# 3. Arrancar el bot con su TOKEN (reemplaza esto con el token de tu bot)
+bot.run("TOKEN")
