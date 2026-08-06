@@ -1,0 +1,209 @@
+import os
+import random
+import discord
+from discord.ext import commands
+from dotenv import load_dotenv
+
+# Cargar variables del archivo .env
+load_dotenv()
+TOKEN = os.getenv("DISCORD_TOKEN")
+
+if not TOKEN:
+    raise ValueError("¡No se encontró el DISCORD_TOKEN en el archivo .env!")
+
+# Configuración de permisos
+intents = discord.Intents.default()
+intents.message_content = True
+
+# Crear el bot con un help personalizado
+bot = commands.Bot(
+    command_prefix="!",
+    intents=intents,
+    help_command=None
+)
+
+
+# ==========================
+# Evento: Bot listo
+# ==========================
+@bot.event
+async def on_ready():
+    print("=" * 40)
+    print(f"🤖 Bot conectado como {bot.user}")
+    print("¡Listo para recibir comandos!")
+    print("=" * 40)
+
+
+# ==========================
+# COMANDO: HELP
+# ==========================
+@bot.command()
+async def help(ctx):
+    mensaje = """
+🤖 **Lista de comandos disponibles**
+
+🔑 **!password [longitud]**
+Genera una contraseña segura.
+Ejemplo:
+`!password 12`
+
+🪙 **!moneda**
+Lanza una moneda.
+
+😎 **!emoji**
+Envía un emoji aleatorio.
+
+😂 **!meme [categoría]**
+Categorías disponibles:
+• animales
+• videojuegos
+• escuela
+• general
+
+🎲 **!dado**
+Lanza un dado de 6 caras.
+
+❓ **!help**
+Muestra esta lista de comandos.
+"""
+
+    await ctx.send(mensaje)
+
+
+# ==========================
+# COMANDO: PASSWORD
+# ==========================
+@bot.command()
+async def password(ctx, longitud: int = 8):
+
+    if longitud < 4:
+        await ctx.send("❌ La contraseña debe tener al menos 4 caracteres.")
+        return
+
+    if longitud > 32:
+        await ctx.send("❌ La contraseña no puede tener más de 32 caracteres.")
+        return
+
+    caracteres = (
+        "abcdefghijklmnopqrstuvwxyz"
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        "0123456789"
+        "!@#$%^&*"
+    )
+
+    nueva_clave = "".join(random.choice(caracteres) for _ in range(longitud))
+
+    await ctx.send(f"🔑 Tu contraseña es:\n`{nueva_clave}`")
+
+
+# ==========================
+# COMANDO: MONEDA
+# ==========================
+@bot.command()
+async def moneda(ctx):
+
+    resultado = random.choice(["Cara 🪙", "Cruz 🪙"])
+
+    await ctx.send(f"🪙 Lanzando la moneda...\n**{resultado}**")
+
+
+# ==========================
+# COMANDO: EMOJI
+# ==========================
+@bot.command()
+async def emoji(ctx):
+
+    emojis = [
+        "🔥",
+        "🚀",
+        "🍕",
+        "🎮",
+        "🐍",
+        "😎",
+        "😂",
+        "🌟",
+        "🎉",
+        "💻"
+    ]
+
+    await ctx.send(random.choice(emojis))
+
+
+# ==========================
+# COMANDO: MEME
+# ==========================
+@bot.command()
+async def meme(ctx, categoria="general"):
+
+    memes = {
+        "animales": [
+            "https://i.imgflip.com/4t0m5.jpg",
+            "https://i.imgur.com/J5LVHEL.jpeg",
+            "https://i.imgur.com/sUfUlIz.jpeg"
+        ],
+        "videojuegos": [
+            "https://i.imgur.com/U3vTGjX.jpeg",
+            "https://i.imgur.com/fYk6G.jpg"
+        ],
+        "escuela": [
+            "https://i.imgur.com/JN6rM.jpg",
+            "https://i.imgur.com/Y9Q7R.jpg"
+        ],
+        "general": [
+            "https://i.imgur.com/8Km9tLL.jpg",
+            "https://i.imgur.com/WxNkK7J.jpg"
+        ]
+    }
+
+    categoria = categoria.lower()
+
+    if categoria in memes:
+        await ctx.send(random.choice(memes[categoria]))
+    else:
+        await ctx.send(
+            "❌ Esa categoría no existe.\n\n"
+            "Categorías disponibles:\n"
+            "• animales\n"
+            "• videojuegos\n"
+            "• escuela\n"
+            "• general"
+        )
+
+
+# ==========================
+# COMANDO: DADO
+# ==========================
+@bot.command()
+async def dado(ctx):
+
+    numero = random.randint(1, 6)
+
+    await ctx.send(f"🎲 Salió el número **{numero}**")
+
+
+# ==========================
+# MANEJO DE ERRORES
+# ==========================
+@bot.event
+async def on_command_error(ctx, error):
+
+    if isinstance(error, commands.CommandNotFound):
+        await ctx.send(
+            "❌ Ese comando no existe.\n"
+            "Escribe **!help** para ver la lista de comandos."
+        )
+
+    elif isinstance(error, commands.BadArgument):
+        await ctx.send("❌ Argumento inválido.")
+
+    elif isinstance(error, commands.MissingRequiredArgument):
+        await ctx.send("❌ Faltan argumentos para ejecutar ese comando.")
+
+    else:
+        raise error
+
+
+# ==========================
+# Iniciar el bot
+# ==========================
+bot.run(TOKEN)
